@@ -10,11 +10,39 @@ The system enables seamless check-in/check-out management using QR code scanning
 
 ## 🎯 Key Features
 
-### Student Portal
+### User Portal (Students, Staff, Faculty, Guests)
+
+#### Student Features
 - **QR-based Check-in/Check-out**: View personal QR code access card for campus entry/exit
 - **Real-time Notifications**: Instant alerts when scanned by guards
 - **Notification History**: Track all time-in/time-out events with timestamps and details
-- **Activity Dashboard**: Personal attendance records and history
+- **Activity Dashboard**: Personal attendance records and enrollment status
+- **Class Schedule Integration**: View scheduled classes and campus locations
+- **Absence Tracking**: Monitor attendance percentage and absence records
+
+#### Staff Features
+- **QR Access Card**: Personal QR code for campus entry/exit and facility access
+- **Real-time Notifications**: Instant alerts for all check-in/check-out events
+- **Attendance Records**: Comprehensive work hour and attendance tracking
+- **Activity History**: Detailed logs of all access events with timestamps
+- **Department Dashboard**: View department-wide activity and schedules
+- **Compliance Reports**: Access attendance reports for HR and compliance purposes
+
+#### Faculty Features
+- **QR Access Card**: Personal QR code for campus access and office entry
+- **Real-time Notifications**: Instant alerts when accessing campus facilities
+- **Class Attendance Logs**: Monitor student attendance for courses taught
+- **Office Hours Tracking**: Track time in office and availability
+- **Department Integration**: View department events and faculty schedules
+- **Attendance Analytics**: Generate reports on student/staff attendance patterns
+
+#### Guest Features
+- **Temporary QR Code**: Time-limited QR code provided at check-in
+- **Basic Notifications**: Receive check-in/check-out confirmations
+- **Limited History**: View personal access events during visit
+- **Restricted Access**: Limited to designated areas based on guest permissions
+- **Contact Information**: Emergency contact and visit purpose on file
+- **Visit Duration Tracking**: See remaining time for campus visit
 
 ### Guard Portal
 - **QR Code Scanner**: Real-time camera-based QR code scanning for student verification
@@ -30,7 +58,7 @@ The system enables seamless check-in/check-out management using QR code scanning
 - **System Configuration**: Admin panel for system-wide settings
 
 ### Core Features
-- **Role-Based Access Control**: Student, Guard, Admin, and Visitor roles with distinct permissions
+- **Role-Based Access Control**: Student, Staff, Faculty, Guest, Guard, and Admin roles with distinct permissions
 - **Real-time Notifications**: Firebase-powered instant notifications and banners
 - **Notification History with Clear Function**: View, manage, and clear past notifications
 - **Secure Authentication**: Firebase Auth integration with email/password authentication
@@ -143,6 +171,9 @@ StudentPortalApp/
 
 ### Test Accounts
 - **Student**: Use provided student credentials
+- **Staff**: Use provided staff credentials
+- **Faculty**: Use provided faculty credentials
+- **Guest**: Use provided guest credentials
 - **Guard**: Use provided guard credentials
 - **Admin**: Use provided admin credentials
 
@@ -156,6 +187,19 @@ StudentPortalApp/
 3. Present QR code to guard for scanning
 4. Receive instant notification when scanned
 5. Check notification history for attendance records
+
+### For Staff & Faculty
+1. Login with staff/faculty credentials
+2. Access personal QR code for campus entry/exit
+3. Receive real-time notifications when scanned
+4. Track attendance and access history
+5. View activity logs for compliance purposes
+
+### For Guests
+1. Use guest access credentials provided by institution
+2. Display QR code at entry points
+3. Receive notifications of check-in/check-out events
+4. Limited access to system features based on guest role
 
 ### For Guards
 1. Login with guard credentials
@@ -298,7 +342,27 @@ npx expo build:web
 
 ## 📄 License
 
-[Add your license here]
+MIT License
+
+Copyright (c) 2026 Quezon City University
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 ---
 
