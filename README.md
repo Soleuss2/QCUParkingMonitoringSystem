@@ -1,105 +1,317 @@
-# TimeIn-Timeout System
+# TimeIn/Timeout System - Campus Access Control Platform
 
-A mobile-first Expo Router app for campus access control with Student, Guard, and Admin portals.
+## Overview
 
-## What this app includes
+A comprehensive mobile attendance and access control system designed for educational institutions. Built with **React Native**, **Expo**, and **Firebase**, this platform provides real-time student presence tracking, guard monitoring, and administrative oversight through role-based portals.
 
-- Login screen with mock Student / Guard / Admin accounts
-- Student portal with QR access card view
-- Guard portal using device camera QR scanning
-- Activity Logs page with filter controls and status summary
-- Admin dashboard (mock data UI)
+The system enables seamless check-in/check-out management using QR code scanning or manual vehicle plate entry, with instant notifications and activity logging for enhanced campus security and attendance accountability.
 
-## Prerequisites
+---
 
-- Node 18+ / npm
-- Expo CLI installed globally (optional)
-- Android or iOS device/emulator
+## 🎯 Key Features
 
-## Setup
+### Student Portal
+- **QR-based Check-in/Check-out**: View personal QR code access card for campus entry/exit
+- **Real-time Notifications**: Instant alerts when scanned by guards
+- **Notification History**: Track all time-in/time-out events with timestamps and details
+- **Activity Dashboard**: Personal attendance records and history
 
-1. Install dependencies
+### Guard Portal
+- **QR Code Scanner**: Real-time camera-based QR code scanning for student verification
+- **Manual Plate Entry**: Alternative vehicle plate recognition and entry logging
+- **Scan Notifications**: Immediate confirmation of successful entries with action details
+- **Activity Monitoring**: Live feed of all scanned entries
+- **Notification History**: Complete record of all scanned events
 
+### Admin Dashboard
+- **User Management**: Create, manage, and monitor student and guard accounts
+- **Security Controls**: Role-based access control and firestore security rules
+- **Activity Analytics**: Comprehensive logs and attendance statistics
+- **System Configuration**: Admin panel for system-wide settings
+
+### Core Features
+- **Role-Based Access Control**: Student, Guard, Admin, and Visitor roles with distinct permissions
+- **Real-time Notifications**: Firebase-powered instant notifications and banners
+- **Notification History with Clear Function**: View, manage, and clear past notifications
+- **Secure Authentication**: Firebase Auth integration with email/password authentication
+- **Activity Logging**: Complete audit trail of all system activities
+- **Responsive Design**: Mobile-optimized UI with support for iOS, Android, and Web
+
+---
+
+## 🛠️ Tech Stack
+
+### Frontend
+- **React Native** - Cross-platform mobile development
+- **Expo** - React Native framework with easy deployment
+- **Expo Router** - File-based routing system
+- **TypeScript** - Type-safe development
+- **React Hooks** - State management and side effects
+
+### Backend & Services
+- **Firebase Firestore** - Real-time NoSQL database
+- **Firebase Authentication** - Secure user auth and session management
+- **Firebase Rules** - Custom security rules for data access control
+
+### UI & Styling
+- **React Native StyleSheet** - Native styling
+- **Ionicons** - Icon library for UI components
+- **Expo Vector Icons** - Additional icon support
+- **Custom Components** - Reusable alert, loader, and notification components
+
+### Additional Tools
+- **ESLint** - Code quality and style enforcement
+- **Expo Camera** - QR code scanning functionality
+- **Haptic Feedback** - Tactile user feedback
+
+---
+
+## 📋 Project Structure
+
+```
+StudentPortalApp/
+├── app/                              # App routing & screens
+│   ├── (tabs)/                      # Tab navigation
+│   ├── screens/
+│   │   ├── GuardScreen.tsx          # Guard QR scanner & manual entry
+│   │   ├── StudentScreen.tsx        # Student dashboard
+│   │   ├── AdminScreen.tsx          # Admin dashboard
+│   │   └── GuardActivityScreen.tsx  # Guard activity logs
+│   ├── index.tsx                    # Home screen
+│   ├── admin.tsx                    # Admin route
+│   ├── guard.tsx                    # Guard route
+│   ├── student.tsx                  # Student route
+│   └── _layout.tsx                  # App layout
+│
+├── components/                       # Reusable UI components
+│   ├── NotificationHistory.tsx      # Notification list with clear button
+│   ├── NotificationHistoryModal.tsx # Modal wrapper for history
+│   ├── ScanNotificationBanner.tsx   # Real-time scan notifications
+│   ├── CustomAlert.tsx              # Custom alert dialog
+│   ├── LoaderComponent.tsx          # Full-screen loader
+│   └── [other UI components]
+│
+├── services/                         # Business logic & API integration
+│   ├── authService.ts               # Authentication logic
+│   ├── guardService.ts              # Guard operations (QR scanning, plate entry)
+│   ├── notificationService.ts       # Notification management
+│   ├── firebaseConfig.ts            # Firebase configuration
+│   ├── securityService.ts           # Security & validation
+│   └── [other services]
+│
+├── types/                            # TypeScript type definitions
+├── hooks/                            # Custom React hooks
+├── constants/                        # App constants & theme
+├── assets/                           # Images & static assets
+└── package.json
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- **Node.js** 18+ and npm
+- **Expo CLI** (optional, but recommended)
+- Physical device or emulator with camera support (for QR scanning)
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd StudentPortalApp
+   ```
+
+2. **Install dependencies**
    ```bash
    npm install
    ```
 
-2. Start the project
+3. **Configure Firebase**
+   - Add your `google-services.json` (Android) and `GoogleService-Info.plist` (iOS) to the project
 
+4. **Start the development server**
    ```bash
    npx expo start
    ```
 
-3. Open on device/emulator
+5. **Open on your device**
+   - Android: Press `a`
+   - iOS: Press `i`
+   - Web: Press `w`
 
-- Android: `a`
-- iOS: `i`
-- Web: `w`
+### Test Accounts
+- **Student**: Use provided student credentials
+- **Guard**: Use provided guard credentials
+- **Admin**: Use provided admin credentials
 
-> For the guard QR scanner, use a physical device or a simulator that supports camera permissions.
+---
 
-## Available scripts
+## 📲 Usage Guide
 
-- `npm start` — launch Expo development server
-- `npm run android` — open on Android
-- `npm run ios` — open on iOS
-- `npm run web` — open on web
-- `npm run lint` — run ESLint
-- `npm run reset-project` — reset starter project structure
+### For Students
+1. Login with student credentials
+2. View personal QR code on dashboard
+3. Present QR code to guard for scanning
+4. Receive instant notification when scanned
+5. Check notification history for attendance records
 
-## Dev notes
+### For Guards
+1. Login with guard credentials
+2. **Option A - QR Scanning**: Point camera at student QR code
+3. **Option B - Manual Entry**: Enter vehicle plate number directly
+4. View real-time confirmation notifications
+5. Access activity logs and notification history
+6. Clear past notifications from history
 
-- App routes live under `app/` with Expo Router file-based routing
-- Screen components are in `app/screens/`
-- Mock data and authentication are in `services/mockData.ts` and `services/authService.ts`
-- Shared types are in `types/index.ts`
+### For Admins
+1. Access admin dashboard
+2. Manage user accounts and roles
+3. Review system activity logs
+4. Monitor attendance and security events
+5. Configure system settings
 
-### Login credentials
+---
 
-- Student: `Student01` / `00000`
-- Guard: `Guard01` / `00000`
-- Admin: `admin01` / `00000`
+## 🔒 Security Features
 
-## Contributing
+- **Firebase Security Rules**: Custom Firestore rules for data access control
+- **Role-Based Access Control (RBAC)**: Distinct permissions for each user role
+- **Secure Authentication**: Firebase Auth with encrypted credentials
+- **Session Management**: Automatic logout and session cleanup
+- **Data Validation**: Input validation and sanitization
+- **Audit Logging**: Complete activity tracking for compliance
 
-1. Pull the latest changes from main:
-   git checkout main
-   git pull origin main
+---
 
-2. Create a feature branch:
-   git checkout -b feature/your-feature-name
+## 🎨 UI/UX Highlights
 
-3. Make your changes and add them:
-   git add .
-   or
-   git add specific-file.js
+- **Dark/Light Theme Support**: Adaptive color scheme based on system preferences
+- **Real-time Notifications**: Toast-style banners for immediate feedback
+- **Loading States**: Clear visual feedback during async operations
+- **Error Handling**: User-friendly error messages and recovery options
+- **Responsive Layout**: Works seamlessly on all device sizes
 
-4. Commit your changes with a clear message:
-   git commit -m "Brief description of what you changed"
+---
 
-5. Push your branch to GitHub:
-   git push origin feature/your-feature-name
+## 📊 API & Services
 
-6. Open a Pull Request on GitHub:
-   - Go to the repository on GitHub
-   - Click "Pull requests" tab
-   - Click "New pull request"
-   - Set base: main and compare: feature/your-feature-name
-   - Click "Create pull request"
+### Guard Service
+- `processGuardEntry()` - Handle QR scan or manual plate entry
+- `logGuardActivity()` - Record guard actions
 
-7. Request a review from a team member
+### Notification Service
+- `createScanNotification()` - Create notification on successful scan
+- `fetchUserNotificationHistory()` - Retrieve user notifications
+- `fetchGuardNotificationHistory()` - Retrieve guard notifications
+- `clearUserNotifications()` - Mark user notifications as read
+- `clearGuardNotifications()` - Mark guard notifications as read
 
-8. After getting 1 approval and no conflicts, merge the PR
+### Auth Service
+- `loginUser()` - Authenticate users
+- `logoutUser()` - Terminate sessions
+- `getCurrentUser()` - Get active user info
 
-9. Delete the feature branch (optional):
-   git branch -d feature/your-feature-name
+---
 
-## Notes for other devs
+## 🧪 Testing
 
-- Keep the `app/` folder structure consistent with Expo Router
-- Use `expo install expo-camera` for camera support
-- # Run `npx tsc --noEmit` before pushing to catch TypeScript issues
+```bash
+# Run linter
+npm run lint
 
-# TimeIn-Timeout-System
+# Format code
+npm run lint -- --fix
 
-A student attendance management system built with React Native and Expo. Allows students to check-in/check-out, tracks attendance records, and provides real-time monitoring of student presence.
+# Start development server
+npm start
+
+# Run on Android emulator
+npm run android
+
+# Run on iOS simulator
+npm run ios
+
+# Run on web
+npm run web
+```
+
+---
+
+## 📝 Configuration
+
+### Theme
+- Located in `constants/theme.ts`
+- Primary color: `#1f8e4d` (Green)
+- Secondary colors and typography defined centrally
+
+### Firebase
+- Configuration in `services/firebaseConfig.ts`
+- Firestore database setup
+- Authentication providers
+
+---
+
+## 🚧 Development
+
+### Adding New Features
+1. Create new component in `components/` or screen in `app/screens/`
+2. Add type definitions in `types/index.ts`
+3. Create service functions in `services/`
+4. Update routing in `app/_layout.tsx` if needed
+
+### Code Style
+- ESLint configured for code quality
+- TypeScript for type safety
+- Follow React best practices and hooks patterns
+
+---
+
+## 📦 Deployment
+
+### Android
+```bash
+npx expo build:android
+```
+
+### iOS
+```bash
+npx expo build:ios
+```
+
+### Web
+```bash
+npx expo build:web
+```
+
+---
+
+## 🐛 Troubleshooting
+
+- **Camera not working**: Ensure camera permissions are granted
+- **Firebase connection errors**: Verify Firebase configuration
+- **QR scanner not working on web**: QR scanner is device-only; use manual plate entry on web
+- **Build errors**: Clear cache with `npm run reset-project` and reinstall
+
+---
+
+## 📄 License
+
+[Add your license here]
+
+---
+
+## 👥 Contributing
+
+Contributions are welcome! Please follow the existing code style and create pull requests with clear descriptions.
+
+---
+
+## 📞 Support
+
+For issues or questions, please contact the development team or open an issue in the repository.
+
+---
+
+**Built with ❤️ for campus safety and attendance management**
