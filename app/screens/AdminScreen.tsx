@@ -422,7 +422,7 @@ export default function AdminScreen() {
         studentId: cleaned,
       }));
     } else if (field === "employeeId") {
-      // Auto-format employee ID based on role: XXX - 0000
+      // Auto-format employee ID based on role: XXX-0000
       let cleaned = value.toUpperCase();
       let numbers = cleaned.replace(/[^0-9]/g, "").slice(0, 4);
       
@@ -430,7 +430,7 @@ export default function AdminScreen() {
         const rolePrefix = newAccountRole === "faculty" ? "FAC" : newAccountRole === "staff" ? "STF" : "GRD";
         setNewAccountData((prev) => ({
           ...prev,
-          employeeId: `${rolePrefix} - ${numbers}`,
+          employeeId: `${rolePrefix}-${numbers}`,
         }));
       } else {
         // If they cleared the numbers, just let them clear the field
@@ -2221,76 +2221,84 @@ export default function AdminScreen() {
                     <Text style={styles.actionButtonText}>Edit</Text>
                   </TouchableOpacity>
 
-                  <TouchableOpacity
-                    style={[
-                      styles.actionButton,
-                      {
-                        backgroundColor: selectedUser.isActive
-                          ? "#ef4444"
-                          : "#10b981",
-                      },
-                    ]}
-                    onPress={() => {
-                      setAlertConfig({
-                        title: selectedUser.isActive
-                          ? "Deactivate User"
-                          : "Activate User",
-                        message: `Are you sure you want to ${selectedUser.isActive ? "deactivate" : "activate"} this user?`,
-                        type: "warning",
-                        buttons: [
-                          {
-                            text: "Cancel",
-                            onPress: () => setAlertVisible(false),
-                            style: "cancel",
-                          },
-                          {
-                            text: selectedUser.isActive
-                              ? "Deactivate"
-                              : "Activate",
-                            onPress: async () => {
-                              setAlertVisible(false);
-                              if (!adminId) {
-                                setErrorMessage("Admin ID not found");
-                                return;
-                              }
-                              setUpdatingUser(true);
-                              try {
-                                const response =
-                                  await AdminService.toggleUserStatus(
-                                    selectedUser.id,
-                                    selectedUser.role,
-                                    adminId,
-                                  );
-                                if (response.success) {
-                                  setSuccessMessage(response.message);
-                                  await fetchUsers();
-                                  setUserDetailModalVisible(false);
-                                } else {
-                                  setErrorMessage(response.message);
-                                }
-                              } catch (error) {
-                                console.error("Error toggling user status:", error);
-                                setErrorMessage("Failed to toggle user status");
-                              } finally {
-                                setUpdatingUser(false);
-                              }
+                  {selectedUser.isActive && (
+                    <TouchableOpacity
+                      style={[
+                        styles.actionButton,
+                        {
+                          backgroundColor: "#ef4444",
+                        },
+                      ]}
+                      onPress={() => {
+                        setAlertConfig({
+                          title: "Deactivate User",
+                          message: "Are you sure you want to deactivate this user? They will need to reactivate via email.",
+                          type: "warning",
+                          buttons: [
+                            {
+                              text: "Cancel",
+                              onPress: () => setAlertVisible(false),
+                              style: "cancel",
                             },
-                            style: "destructive",
-                          },
-                        ],
-                      });
-                      setAlertVisible(true);
-                    }}
-                  >
-                    <Ionicons
-                      name={selectedUser.isActive ? "ban" : "checkmark-circle"}
-                      size={18}
-                      color="#fff"
-                    />
-                    <Text style={styles.actionButtonText}>
-                      {selectedUser.isActive ? "Deactivate" : "Activate"}
-                    </Text>
-                  </TouchableOpacity>
+                            {
+                              text: "Deactivate",
+                              onPress: async () => {
+                                setAlertVisible(false);
+                                if (!adminId) {
+                                  setErrorMessage("Admin ID not found");
+                                  return;
+                                }
+                                setUpdatingUser(true);
+                                try {
+                                  const response =
+                                    await AdminService.toggleUserStatus(
+                                      selectedUser.id,
+                                      selectedUser.role,
+                                      adminId,
+                                    );
+                                  if (response.success) {
+                                    setSuccessMessage(response.message);
+                                    await fetchUsers();
+                                    setUserDetailModalVisible(false);
+                                  } else {
+                                    setErrorMessage(response.message);
+                                  }
+                                } catch (error) {
+                                  console.error("Error deactivating user:", error);
+                                  setErrorMessage("Failed to deactivate user");
+                                } finally {
+                                  setUpdatingUser(false);
+                                }
+                              },
+                              style: "destructive",
+                            },
+                          ],
+                        });
+                        setAlertVisible(true);
+                      }}
+                    >
+                      <Ionicons
+                        name="ban"
+                        size={18}
+                        color="#fff"
+                      />
+                      <Text style={styles.actionButtonText}>
+                        Deactivate
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                  {!selectedUser.isActive && (
+                    <View style={[styles.actionButton, { backgroundColor: "#9ca3af", opacity: 0.6 }]}>
+                      <Ionicons
+                        name="lock-closed"
+                        size={18}
+                        color="#fff"
+                      />
+                      <Text style={styles.actionButtonText}>
+                        Reactivate via Email
+                      </Text>
+                    </View>
+                  )}
                 </>
               ) : (
                 <>

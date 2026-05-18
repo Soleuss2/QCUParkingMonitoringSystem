@@ -1,6 +1,7 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
   getDocs,
   onSnapshot,
@@ -11,6 +12,7 @@ import {
   Timestamp,
   orderBy,
   limit,
+  writeBatch,
 } from "firebase/firestore";
 import { db } from "./firebaseConfig";
 
@@ -321,5 +323,75 @@ export const fetchGuardNotificationHistory = async (
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Error fetching guard notification history:", errorMessage, error);
     throw error; // Re-throw to allow component to handle it
+  }
+};
+
+/**
+ * Clear all notifications for a specific user (mark as read)
+ * Marks all notification records as read for that user
+ */
+export const clearUserNotifications = async (userId: string): Promise<{ success: boolean; clearedCount: number; message?: string }> => {
+  try {
+    if (!userId) {
+      throw new Error("User ID is required");
+    }
+
+    const notificationsRef = collection(db, "ScanNotifications");
+    const q = query(notificationsRef, where("userId", "==", userId));
+    
+    const snapshot = await getDocs(q);
+    
+    if (snapshot.empty) {
+      return { success: true, clearedCount: 0, message: "No notifications to clear" };
+    }
+
+    const batch = writeBatch(db);
+    
+    snapshot.forEach((doc) => {
+      batch.update(doc.ref, { isRead: true });
+    });
+
+    await batch.commit();
+    
+    return { success: true, clearedCount: snapshot.size };
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    console.error("Error clearing user notifications:", errorMessage, error);
+    return { success: false, clearedCount: 0, message: errorMessage };
+  }
+};
+
+/**
+ * Clear all notifications for a specific guard (mark as read)
+ * Marks all notification records as read for that guard
+ */
+export const clearGuardNotifications = async (guardId: string): Promise<{ success: boolean; clearedCount: number; message?: string }> => {
+  try {
+    if (!guardId) {
+      throw new Error("Guard ID is required");
+    }
+
+    const notificationsRef = collection(db, "ScanNotifications");
+    const q = query(notificationsRef, where("guardId", "==", guardId));
+    
+    const snapshot = await getDocs(q);
+    
+    if (snapshot.empty) {
+      return { success: true, clearedCount: 0, message: "No notifications to clear" };
+    }
+
+    const batch = writeBatch(db);
+    
+    snapshot.forEach((doc) => {
+      batch.update(doc.ref, { isRead: true });
+    });
+
+    await batch.commit();
+    
+    return { success: true, clearedCount: snapshot.size };
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    console.error("Error clearing guard notifications:", errorMessage, error);
+    return { success: false, clearedCount: 0, message: errorMessage };
   }
 };

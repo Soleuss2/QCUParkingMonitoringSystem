@@ -347,6 +347,23 @@ export const AuthService = {
         userData.isActive === false &&
         userRole !== "admin"
       ) {
+        // Check if account was deactivated by admin (not just pending activation)
+        if (userData.deactivatedBy) {
+          // Account was explicitly deactivated by admin
+          await signOut(authRef);
+          await SecurityService.logSecurityEvent({
+            type: "LOGIN_BLOCKED_DEACTIVATED_BY_ADMIN",
+            email,
+            details: `Login blocked: account deactivated by admin`,
+          });
+          return {
+            success: false,
+            message:
+              "⚠️ Account Deactivated\n\nYour account has been deactivated by an administrator. Please contact the admin for details.",
+          };
+        }
+
+        // Account is pending activation (not deactivated), so auto-activate
         try {
           const activationData = {
             isActive: true,
@@ -367,6 +384,26 @@ export const AuthService = {
           console.error("Error auto-activating account:", activationError);
           // Non-fatal: login still succeeds
         }
+      }
+
+      // ============ CHECK: Account not deactivated during active session ============
+      // Refresh userData in case it changed
+      const freshDoc = await getDoc(userDoc.ref);
+      const freshUserData = freshDoc.data();
+      
+      if (freshUserData?.isActive === false && freshUserData?.deactivatedBy) {
+        // Account was deactivated after email verification
+        await signOut(authRef);
+        await SecurityService.logSecurityEvent({
+          type: "LOGIN_BLOCKED_DEACTIVATED_BY_ADMIN",
+          email,
+          details: `Login blocked: account deactivated by admin (during session)`,
+        });
+        return {
+          success: false,
+          message:
+            "⚠️ Account Deactivated\n\nYour account has been deactivated by an administrator. Please contact the admin for details.",
+        };
       }
 
       // ============ SUCCESS: Clear failed attempts ============

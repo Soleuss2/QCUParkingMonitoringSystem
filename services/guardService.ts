@@ -64,7 +64,7 @@ export const processGuardEntry = async (
       const userCollections = ["students", "faculty", "staff"];
       for (const collName of userCollections) {
         try {
-          const q = query(collection(db, collName), where("vehiclePlate", "==", data.plateNumber.toUpperCase()));
+          const q = query(collection(db, collName), where("plateNumber", "==", data.plateNumber.toUpperCase()));
           const snapshot = await getDocs(q);
           if (!snapshot.empty) {
             const userData = snapshot.docs[0].data();

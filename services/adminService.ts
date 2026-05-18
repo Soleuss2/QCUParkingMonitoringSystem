@@ -1311,33 +1311,42 @@ export const AdminService = {
       }
 
       const currentStatus = userSnap.data().isActive || false;
-      const newStatus = !currentStatus;
+      
+      // Only allow admin to DEACTIVATE accounts
+      // Users must reactivate their own accounts via email verification
+      if (!currentStatus) {
+        return {
+          success: false,
+          message: "User must reactivate their account via email. Admin cannot reactivate accounts.",
+          error: "REACTIVATION_NOT_ALLOWED",
+        };
+      }
 
+      // Deactivate the account
       await updateDoc(userRef, {
-        isActive: newStatus,
+        isActive: false,
         updatedAt: Timestamp.now(),
-        updatedBy: adminId,
+        deactivatedBy: adminId,
       });
 
       // Log security event
       await SecurityService.logSecurityEvent({
-        type: "ACCOUNT_STATUS_CHANGED",
+        type: "ACCOUNT_DEACTIVATED",
         userId,
         role,
-        newStatus,
         adminId,
       });
 
       return {
         success: true,
-        message: `${role} ${newStatus ? "activated" : "deactivated"} successfully`,
+        message: `${role} deactivated successfully. User must reactivate via email.`,
         userId,
       };
     } catch (error: any) {
       console.error(`Error toggling ${role} status:`, error);
       return {
         success: false,
-        message: "Failed to toggle user status",
+        message: "Failed to deactivate user account",
         error: error.message,
       };
     }

@@ -418,7 +418,20 @@ export default function StudentScreen() {
           onPress={() => setHistoryModalVisible(true)}
         >
           <Ionicons name="notifications-outline" size={20} color="#fff" />
+          {notifications.length > 0 && (
+            <View style={styles.notificationBadge}>
+              <Text style={styles.notificationBadgeText}>{notifications.length}</Text>
+            </View>
+          )}
         </TouchableOpacity>
+        {notifications.length > 0 && (
+          <TouchableOpacity
+            style={styles.activityButton}
+            onPress={() => clearAllNotifications()}
+          >
+            <Ionicons name="close-circle-outline" size={20} color="#fff" />
+          </TouchableOpacity>
+        )}
         <TouchableOpacity
           style={styles.activityButton}
           onPress={handleLogout}
@@ -778,6 +791,24 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginLeft: 10,
+  },
+  notificationBadge: {
+    position: "absolute",
+    top: -6,
+    right: -6,
+    backgroundColor: "#ef4444",
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 2,
+    borderColor: "#fff",
+  },
+  notificationBadgeText: {
+    color: "#fff",
+    fontSize: 11,
+    fontWeight: "800",
   },
   headerCopy: {
     flex: 1,

@@ -4,6 +4,7 @@ import { useRouter, useFocusEffect } from "expo-router";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import {
     Animated,
+    ActivityIndicator,
     BackHandler,
     KeyboardAvoidingView,
     Platform,
@@ -58,6 +59,7 @@ export default function GuardScreen() {
   const [scannedData, setScannedData] = useState<string | null>(null);
   const scannedPayload = scannedData ? parseScannedPayload(scannedData) : null;
   const [logoutLoading, setLogoutLoading] = useState(false);
+  const [manualLoading, setManualLoading] = useState(false);
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
@@ -244,11 +246,11 @@ export default function GuardScreen() {
       return;
     }
 
+    setManualLoading(true);
     try {
       const result = await processGuardEntry({
         plateNumber: trimmedPlate.toUpperCase(),
         method: "MANUAL",
-        role: "visitor",
       }, user?.id);
 
       if (result.success) {
@@ -300,6 +302,8 @@ export default function GuardScreen() {
         ],
       });
       setAlertVisible(true);
+    } finally {
+      setManualLoading(false);
     }
   };
 
@@ -419,6 +423,11 @@ export default function GuardScreen() {
         message="Logging out..."
         logoSize={100}
       />
+      <LoaderComponent
+        visible={manualLoading}
+        message="Submitting entry..."
+        logoSize={80}
+      />
       <CustomAlert
         visible={alertVisible}
         title={alertConfig.title}
@@ -456,7 +465,20 @@ export default function GuardScreen() {
           onPress={() => setHistoryModalVisible(true)}
         >
           <Ionicons name="notifications-outline" size={20} color="#fff" />
+          {notifications.length > 0 && (
+            <View style={styles.notificationBadge}>
+              <Text style={styles.notificationBadgeText}>{notifications.length}</Text>
+            </View>
+          )}
         </TouchableOpacity>
+        {notifications.length > 0 && (
+          <TouchableOpacity
+            style={styles.activityButton}
+            onPress={() => clearAllNotifications()}
+          >
+            <Ionicons name="close-circle-outline" size={20} color="#fff" />
+          </TouchableOpacity>
+        )}
         <TouchableOpacity
           style={styles.activityButton}
           onPress={handleLogout}
@@ -568,10 +590,18 @@ export default function GuardScreen() {
               returnKeyType="done"
             />
             <TouchableOpacity
-              style={styles.submitButton}
+              style={[styles.submitButton, manualLoading && { opacity: 1 }]}
               onPress={handleManualSubmit}
+              disabled={manualLoading}
             >
-              <Text style={styles.submitText}>SUBMIT ENTRY</Text>
+              {manualLoading ? (
+                <View style={styles.buttonLoaderContainer}>
+                  <ActivityIndicator size="large" color="#fff" />
+                  <Text style={styles.buttonLoaderText}>Submitting...</Text>
+                </View>
+              ) : (
+                <Text style={styles.submitText}>SUBMIT ENTRY</Text>
+              )}
             </TouchableOpacity>
           </View>
         </Animated.View>
@@ -647,6 +677,24 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
+  },
+  notificationBadge: {
+    position: "absolute",
+    top: -6,
+    right: -6,
+    backgroundColor: "#ef4444",
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 2,
+    borderColor: "#fff",
+  },
+  notificationBadgeText: {
+    color: "#fff",
+    fontSize: 11,
+    fontWeight: "800",
   },
   headerCopy: {
     flex: 1,
@@ -856,5 +904,16 @@ const styles = StyleSheet.create({
     color: "#1f8e4d",
     fontWeight: "800",
     fontSize: 15,
+  },
+  buttonLoaderContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  buttonLoaderText: {
+    color: "#1f8e4d",
+    fontWeight: "800",
+    fontSize: 15,
+    marginLeft: 12,
   },
 });

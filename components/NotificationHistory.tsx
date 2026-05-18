@@ -8,12 +8,15 @@ import {
   TouchableOpacity,
   FlatList,
   ListRenderItem,
+  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
   ScanNotification,
   fetchUserNotificationHistory,
   fetchGuardNotificationHistory,
+  clearUserNotifications,
+  clearGuardNotifications,
 } from "../services/notificationService";
 
 interface NotificationHistoryProps {
@@ -34,6 +37,7 @@ export const NotificationHistory: React.FC<NotificationHistoryProps> = ({
   const [notifications, setNotifications] = useState<ScanNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [clearing, setClearing] = useState(false);
 
   useEffect(() => {
     const loadHistory = async () => {
@@ -94,6 +98,56 @@ export const NotificationHistory: React.FC<NotificationHistoryProps> = ({
     } catch {
       return "Unknown";
     }
+  };
+
+  const handleClearNotifications = () => {
+    Alert.alert(
+      "Clear Notifications",
+      "Are you sure you want to clear all notifications?",
+      [
+        {
+          text: "Cancel",
+          onPress: () => {},
+          style: "cancel",
+        },
+        {
+          text: "Clear",
+          onPress: async () => {
+            setClearing(true);
+            try {
+              let result;
+              
+              if (isGuard && guardId) {
+                result = await clearGuardNotifications(guardId);
+              } else if (!isGuard && userId) {
+                result = await clearUserNotifications(userId);
+              } else {
+                Alert.alert("Error", "No user or guard ID provided");
+                setClearing(false);
+                return;
+              }
+
+              if (result.success) {
+                setNotifications([]);
+                Alert.alert("Success", `Cleared ${result.clearedCount} notification(s)`);
+                if (onClose) {
+                  onClose();
+                }
+              } else {
+                Alert.alert("Error", result.message || "Failed to clear notifications");
+              }
+            } catch (error) {
+              const errorMessage = error instanceof Error ? error.message : "Failed to clear notifications";
+              Alert.alert("Error", errorMessage);
+              console.error("Error clearing notifications:", error);
+            } finally {
+              setClearing(false);
+            }
+          },
+          style: "default",
+        },
+      ]
+    );
   };
 
   const renderNotification: ListRenderItem<ScanNotification> = ({
@@ -208,6 +262,20 @@ export const NotificationHistory: React.FC<NotificationHistoryProps> = ({
   if (notifications.length === 0) {
     return (
       <View style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={onClose}
+            style={styles.backButton}
+          >
+            <Ionicons name="arrow-back" size={20} color="#333" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Notification History</Text>
+          {onClose && (
+            <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+              <Ionicons name="close" size={24} color="#333" />
+            </TouchableOpacity>
+          )}
+        </View>
         <View style={styles.emptyContainer}>
           <Ionicons name="notifications-off" size={48} color="#ccc" />
           <Text style={styles.emptyText}>No notifications yet</Text>
@@ -231,11 +299,24 @@ export const NotificationHistory: React.FC<NotificationHistoryProps> = ({
           <Ionicons name="arrow-back" size={20} color="#333" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Notification History</Text>
-        {onClose && (
-          <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-            <Ionicons name="close" size={24} color="#333" />
+        <View style={styles.headerButtons}>
+          <TouchableOpacity 
+            onPress={handleClearNotifications}
+            style={styles.clearButton}
+            disabled={clearing}
+          >
+            <Ionicons 
+              name="trash" 
+              size={20} 
+              color={clearing ? "#ccc" : "white"} 
+            />
           </TouchableOpacity>
-        )}
+          {onClose && (
+            <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+              <Ionicons name="close" size={24} color="white" />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       <FlatList
@@ -287,6 +368,19 @@ const styles = StyleSheet.create({
   },
   closeButton: {
     padding: 8,
+  },
+  headerButtons: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+  },
+  clearButton: {
+    marginRight: 12,
+    padding: 8,
+    borderRadius: 6,
+    backgroundColor: "rgba(255,255,255,0.18)",
+    justifyContent: "center",
+    alignItems: "center",
   },
   listContent: {
     paddingHorizontal: 12,
